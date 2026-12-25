@@ -15,4 +15,258 @@
       --border: #e2e8f0;
       --ok: #15803d;
       --warn: #b45309;
-      --danger: #b9
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 16px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.92; }
+    main { max-width: 820px; margin: 16px auto; padding: 0 12px 32px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tabs button, button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    button.active { outline: 2px solid var(--primary); }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; background: #e2e8f0; }
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RT 01 Bpk Suryana — Sistem Online</h1>
+    <p>Kp. Patrol RT 01 RW 01, Ds. Sukasono, Kec. Sukawening, Kab. Garut</p>
+  </header>
+
+  <main>
+    <div class="card row" style="justify-content: space-between;">
+      <div class="tabs row">
+        <button id="tabKas" class="active" onclick="showTab('kas')">Kas RT</button>
+        <button id="tabWarga" onclick="showTab('warga')">Data Warga</button>
+        <button id="tabSetting" onclick="showTab('setting')">Pengaturan</button>
+      </div>
+      <div class="row">
+        <span id="roleBadge" class="badge">Mode: Warga</span>
+        <button id="btnAuth" class="primary" onclick="toggleAuth()">Masuk RT</button>
+      </div>
+    </div>
+
+    <section id="panelKas" class="card">
+      <h2>Kas RT</h2>
+      <div id="rtKasForm" class="hidden">
+        <div class="row">
+          <input id="kasKet" placeholder="Keterangan (mis. Iuran kebersihan)" style="flex:2;min-width:180px;margin:0;" />
+          <input id="kasNominal" type="number" placeholder="Nominal (Rp)" style="flex:1;min-width:120px;margin:0;" />
+          <button class="primary" onclick="addKas()">Simpan</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+      </div>
+      <table>
+        <thead><tr><th>Keterangan</th><th>Nominal</th></tr></thead>
+        <tbody id="kasBody"></tbody>
+      </table>
+    </section>
+
+    <section id="panelWarga" class="card hidden">
+      <h2>Data Warga (No. KK Disensor di Mode Warga)</h2>
+      <table>
+        <thead><tr><th>Kepala Keluarga</th><th>No. KK</th><th>Status</th></tr></thead>
+        <tbody id="wargaBody"></tbody>
+      </table>
+      <div id="rtBackupBox" class="hidden" style="margin-top:12px;">
+        <button onclick="exportJson()">Backup JSON (Khusus RT)</button>
+      </div>
+    </section>
+
+    <section id="panelSetting" class="card hidden">
+      <h2>Sinkronisasi Online (Supabase)</h2>
+      <p class="muted">Simpan kredensial di browser ini lalu hubungkan ke ruang RT.</p>
+      <label>Supabase Project URL</label>
+      <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
+      <label>Supabase Anon Key</label>
+      <input id="sbKey" placeholder="eyJ..." />
+      <label>Kode Ruang RT</label>
+      <input id="sbRoom" value="rt01_sukasono" />
+      <button class="primary" onclick="saveSupabase()">Simpan & Hubungkan</button>
+      <p id="sbStatus" class="muted"></p>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_PIN = "1234";
+    const STORAGE_KEY = "rt01_patrol_state_v1";
+    let isRT = false;
+
+    const defaultState = {
+      kas: [{ ket: "Saldo awal kas", nominal: 0 }],
+      warga: [
+        { nama: "Bpk Suryana", kk: "3205120101010001", status: "Aktif" }
+      ],
+      supabase: { url: "", key: "", room: "rt01_sukasono" }
+    };
+
+    function loadState() {
+      try {
+        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function maskKK(kk) {
+      if (isRT) return kk;
+      return kk.slice(0, 4) + "••••••••" + kk.slice(-4);
+    }
+
+    function render() {
+      document.getElementById("roleBadge").textContent = isRT ? "Mode: RT (Terbuka)" : "Mode: Warga";
+      document.getElementById("btnAuth").textContent = isRT ? "Keluar RT" : "Masuk RT";
+      document.getElementById("rtKasForm").classList.toggle("hidden", !isRT);
+      document.getElementById("rtBackupBox").classList.toggle("hidden", !isRT);
+
+      document.getElementById("kasBody").innerHTML = state.kas.map(i =>
+        `<tr><td>${escapeHtml(i.ket)}</td><td>Rp ${Number(i.nominal || 0).toLocaleString("id-ID")}</td></tr>`
+      ).join("");
+
+      document.getElementById("wargaBody").innerHTML = state.warga.map(w =>
+        `<tr><td>${escapeHtml(w.nama)}</td><td>${escapeHtml(maskKK(w.kk))}</td><td>${escapeHtml(w.status)}</td></tr>`
+      ).join("");
+
+      document.getElementById("sbUrl").value = state.supabase.url || "";
+      document.getElementById("sbKey").value = state.supabase.key || "";
+      document.getElementById("sbRoom").value = state.supabase.room || "rt01_sukasono";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function showTab(name) {
+      for (const t of ["kas", "warga", "setting"]) {
+        document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== name);
+      }
+      document.getElementById("tabKas").classList.toggle("active", name === "kas");
+      document.getElementById("tabWarga").classList.toggle("active", name === "warga");
+      document.getElementById("tabSetting").classList.toggle("active", name === "setting");
+    }
+
+    function toggleAuth() {
+      if (isRT) { isRT = false; render(); return; }
+      const pin = prompt("Masukkan PIN RT (default: 1234):");
+      if (pin === DEFAULT_PIN) { isRT = true; render(); }
+      else if (pin !== null) { alert("PIN salah."); }
+    }
+
+    function addKas() {
+      if (!isRT) return;
+      const ket = document.getElementById("kasKet").value.trim();
+      const nominal = Number(document.getElementById("kasNominal").value || 0);
+      if (!ket) return;
+      state.kas.unshift({ ket, nominal });
+      saveLocal();
+      document.getElementById("kasKet").value = "";
+      document.getElementById("kasNominal").value = "";
+      render();
+      syncSupabase("upsert");
+    }
+
+    async function saveSupabase() {
+      state.supabase = {
+        url: document.getElementById("sbUrl").value.trim().replace(/\/+$/, ""),
+        key: document.getElementById("sbKey").value.trim(),
+        room: document.getElementById("sbRoom").value.trim() || "rt01_sukasono"
+      };
+      saveLocal();
+      await syncSupabase("pull");
+    }
+
+    async function syncSupabase(mode) {
+      const { url, key, room } = state.supabase;
+      const statusEl = document.getElementById("sbStatus");
+      if (!url || !key) {
+        statusEl.textContent = "Tersimpan lokal. Isi URL & Anon Key Supabase untuk sinkronisasi.";
+        return;
+      }
+      try {
+        const endpoint = `${url}/rest/v1/rt_rooms?room_code=eq.${encodeURIComponent(room)}`;
+        const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+        if (mode === "upsert" && isRT) {
+          await fetch(`${url}/rest/v1/rt_rooms?on_conflict=room_code`, {
+            method: "POST",
+            headers: { ...headers, Prefer: "resolution=merge-duplicates" },
+            body: JSON.stringify([{ room_code: room, payload: { kas: state.kas, warga: state.warga } }])
+          });
+          statusEl.textContent = `Tersinkron ke ruang ${room}.`;
+        } else {
+          const res = await fetch(endpoint, { headers });
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]?.payload) {
+            state.kas = rows[0].payload.kas || state.kas;
+            state.warga = rows[0].payload.warga || state.warga;
+            saveLocal();
+            render();
+            statusEl.textContent = `Terhubung ke ruang ${room}.`;
+          } else {
+            statusEl.textContent = `Koneksi terbaca, ruang ${room} belum punya data.`;
+          }
+        }
+      } catch (e) {
+        statusEl.textContent = "Gagal sinkron Supabase: " + e.message;
+      }
+    }
+
+    function exportJson() {
+      if (!isRT) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "backup-rt01-patrol.json";
+      a.click();
+    }
+
+    render();
+    syncSupabase("pull");
+  </script>
+</body>
+</html>
+
