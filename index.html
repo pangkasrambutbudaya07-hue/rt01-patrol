@@ -3,67 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RT 01 Bpk Suryana (Online)</title>
+  <title>RT 01 Bpk Suryana — Sistem Online</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0f766e;
-      --primary-ink: #ffffff;
-      --border: #e2e8f0;
-      --ok: #15803d;
-      --warn: #b45309;
-      --danger: #b91c1c;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #16221c;
+      --muted: #5b6d63;
+      --primary: #0f6b4b;
+      --primary-dark: #0a4d35;
+      --border: #d5e0da;
+      --warn-bg: #fff6e5;
+      --warn-ink: #8a5300;
+      --ok-bg: #e7f6ef;
+      --ok-ink: #0d5c3f;
+      --danger: #b42318;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      line-height: 1.45;
     }
     header {
       background: var(--primary);
-      color: var(--primary-ink);
+      color: #fff;
       padding: 16px;
     }
     header h1 { margin: 0; font-size: 1.15rem; }
     header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.92; }
-    main { max-width: 820px; margin: 16px auto; padding: 0 12px 32px; }
+    main { max-width: 820px; margin: 16px auto; padding: 0 12px 48px; }
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .tabs button, button {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 12px;
+    .nav-row, .mode-row, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .mode-row { margin-top: 10px; }
+    button, select, input, textarea {
+      font: inherit;
       border-radius: 8px;
+    }
+    button {
       cursor: pointer;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      padding: 8px 12px;
       font-weight: 600;
     }
-    button.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-    button.active { outline: 2px solid var(--primary); }
-    input {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 4px;
-      margin-bottom: 10px;
+    button.active, button.primary {
+      background: var(--primary);
+      color: #fff;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; background: #e2e8f0; }
-    .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    button.primary:hover, button.active:hover { background: var(--primary-dark); }
+    button.danger { border-color: var(--danger); color: var(--danger); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #e9efec;
+      color: var(--ink);
+    }
+    .badge.rt { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-top: 4px;
+    }
+    input[readonly] { background: #f2f5f3; color: var(--muted); }
+    textarea { min-height: 82px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .small { font-size: 0.82rem; color: var(--muted); }
+    .status { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fcfdfb;
+    }
+    .row-between { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 380px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -73,199 +121,603 @@
   </header>
 
   <main>
-    <div class="card row" style="justify-content: space-between;">
-      <div class="tabs row">
-        <button id="tabKas" class="active" onclick="showTab('kas')">Kas RT</button>
-        <button id="tabWarga" onclick="showTab('warga')">Data Warga</button>
-        <button id="tabSetting" onclick="showTab('setting')">Pengaturan</button>
+    <section class="card">
+      <div class="nav-row">
+        <button id="tab-kas" class="active" onclick="switchTab('kas')">Kas RT</button>
+        <button id="tab-warga" onclick="switchTab('warga')">Data Warga</button>
+        <button id="tab-laporan" onclick="switchTab('laporan')">Laporan Warga</button>
+        <button id="tab-pengaturan" onclick="switchTab('pengaturan')">Pengaturan</button>
       </div>
-      <div class="row">
-        <span id="roleBadge" class="badge">Mode: Warga</span>
-        <button id="btnAuth" class="primary" onclick="toggleAuth()">Masuk RT</button>
+      <div class="mode-row">
+        <span id="modeBadge" class="badge">Mode: Warga</span>
+        <button id="btnMasukRT" class="primary" onclick="openPinModal()">Masuk RT</button>
+        <button id="btnKeluarRT" class="hidden" onclick="logoutRT()">Keluar RT</button>
+        <span id="pinReminder" class="badge warn hidden"></span>
       </div>
-    </div>
+    </section>
 
-    <section id="panelKas" class="card">
-      <h2>Kas RT</h2>
-      <div id="rtKasForm" class="hidden">
-        <div class="row">
-          <input id="kasKet" placeholder="Keterangan (mis. Iuran kebersihan)" style="flex:2;min-width:180px;margin:0;" />
-          <input id="kasNominal" type="number" placeholder="Nominal (Rp)" style="flex:1;min-width:120px;margin:0;" />
-          <button class="primary" onclick="addKas()">Simpan</button>
+    <!-- KAS RT -->
+    <section id="panel-kas" class="card">
+      <div class="row-between">
+        <h2 style="margin:0;">Kas RT</h2>
+        <div class="actions rt-only hidden">
+          <button onclick="exportBackup()">Backup JSON</button>
         </div>
-        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
       </div>
+      <p class="small">Saldo terkini: <strong id="saldoKas">Rp 0</strong></p>
+
+      <form id="formKas" class="rt-only hidden" onsubmit="addKas(event)">
+        <div class="grid-2">
+          <div>
+            <label>Jenis</label>
+            <select id="kasJenis">
+              <option value="masuk">Pemasukan</option>
+              <option value="keluar">Pengeluaran</option>
+            </select>
+          </div>
+          <div>
+            <label>Nominal (Rp)</label>
+            <input id="kasNominal" type="number" min="1" required placeholder="50000" />
+          </div>
+        </div>
+        <label>Keterangan</label>
+        <input id="kasKet" required placeholder="Contoh: Iuran kebersihan / lampu jalan" />
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="primary">Simpan Transaksi</button>
+        </div>
+      </form>
+
       <table>
-        <thead><tr><th>Keterangan</th><th>Nominal</th></tr></thead>
+        <thead>
+          <tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Nominal</th><th class="rt-only hidden">Aksi</th></tr>
+        </thead>
         <tbody id="kasBody"></tbody>
       </table>
     </section>
 
-    <section id="panelWarga" class="card hidden">
-      <h2>Data Warga (No. KK Disensor di Mode Warga)</h2>
+    <!-- DATA WARGA -->
+    <section id="panel-warga" class="card hidden">
+      <h2 style="margin:0;">Data Warga</h2>
+      <p class="small">Di Mode Warga, No. KK &amp; NIK otomatis disensor demi privasi.</p>
+
+      <form id="formWarga" class="rt-only hidden" onsubmit="addWarga(event)">
+        <div class="grid-2">
+          <div>
+            <label>Nama Kepala Keluarga</label>
+            <input id="wargaNama" required placeholder="Nama lengkap" />
+          </div>
+          <div>
+            <label>No. KK (16 digit)</label>
+            <input id="wargaKK" required minlength="8" maxlength="20" placeholder="3205xxxxxxxxxxxx" />
+          </div>
+        </div>
+        <label>Alamat / Blok</label>
+        <input id="wargaAlamat" required placeholder="Kp. Patrol RT 01" />
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="primary">Tambah Warga</button>
+        </div>
+      </form>
+
       <table>
-        <thead><tr><th>Kepala Keluarga</th><th>No. KK</th><th>Status</th></tr></thead>
+        <thead>
+          <tr><th>Nama</th><th>No. KK</th><th>Alamat</th><th class="rt-only hidden">Aksi</th></tr>
+        </thead>
         <tbody id="wargaBody"></tbody>
       </table>
-      <div id="rtBackupBox" class="hidden" style="margin-top:12px;">
-        <button onclick="exportJson()">Backup JSON (Khusus RT)</button>
-      </div>
     </section>
 
-    <section id="panelSetting" class="card hidden">
-      <h2>Sinkronisasi Online (Supabase)</h2>
-      <p class="muted">Simpan kredensial di browser ini lalu hubungkan ke ruang RT.</p>
+    <!-- LAPORAN WARGA -->
+    <section id="panel-laporan" class="card hidden">
+      <h2 style="margin:0;">Laporan Warga</h2>
+      <p class="small">Warga dapat mengirim keluhan, saran, atau laporan keamanan/fasilitas. Identitas sensitif disamarkan di tampilan publik.</p>
+
+      <form id="formLaporan" onsubmit="addLaporan(event)">
+        <div class="grid-2">
+          <div>
+            <label>Kategori</label>
+            <select id="lapKategori">
+              <option value="Keamanan">Keamanan</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Fasilitas / Lampu">Fasilitas / Lampu</option>
+              <option value="Sosial / Administrasi">Sosial / Administrasi</option>
+            </select>
+          </div>
+          <div>
+            <label>Lokasi</label>
+            <input id="lapLokasi" required placeholder="Contoh: Gang Masjid / Pos Ronda" />
+          </div>
+        </div>
+        <label>Nama Pelapor (Opsional — akan disamarkan)</label>
+        <input id="lapPelapor" placeholder="Boleh dikosongkan / Anonim" />
+        <label>Uraian Laporan</label>
+        <textarea id="lapIsi" required placeholder="Jelaskan kondisi yang perlu ditindaklanjuti RT..."></textarea>
+        <div class="actions" style="margin-top:10px;">
+          <button type="submit" class="primary">Kirim Laporan</button>
+        </div>
+      </form>
+
+      <div id="laporanList"></div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="panel-pengaturan" class="card hidden">
+      <h2 style="margin:0;">Sinkronisasi Online (Supabase)</h2>
+      <p class="small">Simpan kredensial di browser ini lalu hubungkan ke ruang RT.</p>
+
       <label>Supabase Project URL</label>
-      <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
-      <label>Supabase Anon Key</label>
-      <input id="sbKey" placeholder="eyJ..." />
-      <label>Kode Ruang RT</label>
-      <input id="sbRoom" value="rt01_sukasono" />
-      <button class="primary" onclick="saveSupabase()">Simpan & Hubungkan</button>
-      <p id="sbStatus" class="muted"></p>
+      <input id="cfgUrl" placeholder="https://exlaxlvcyeekqxjkwjqj.supabase.co" />
+
+      <label>Supabase Anon / Publishable Key</label>
+      <input id="cfgKey" placeholder="sb_publishable_... atau eyJ..." />
+
+      <label>Kode Ruang RT (dikunci agar warga tidak salah ruang)</label>
+      <input id="cfgRoom" value="rt01_sukasono" readonly />
+
+      <div class="actions" style="margin-top:12px;">
+        <button class="primary" onclick="saveAndConnect()">Simpan &amp; Hubungkan</button>
+        <button onclick="pullFromSupabase()">Sinkronkan Ulang</button>
+      </div>
+      <div id="syncStatus" class="status">Tersimpan lokal. Isi URL &amp; Anon Key Supabase untuk sinkronisasi.</div>
+
+      <hr style="margin:20px 0; border:none; border-top:1px solid var(--border);" />
+
+      <h3 style="margin:0;">Keamanan PIN Pengurus (Rotasi Berkala)</h3>
+      <p class="small">
+        Status PIN: <strong id="pinMeta">Memuat...</strong>.
+        Catatan: aplikasi ini berjalan di GitHub Pages (sisi browser), jadi rotasi PIN berkala membantu mencegah tebakan iseng, namun belum setara login akun server.
+      </p>
+
+      <div class="rt-only hidden">
+        <form onsubmit="changePin(event)">
+          <div class="grid-2">
+            <div>
+              <label>PIN Baru (minimal 6 digit, hindari 1234)</label>
+              <input id="pinBaru" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="Contoh: 849201" />
+            </div>
+            <div>
+              <label>Masa Berlaku Rotasi (hari)</label>
+              <select id="pinDays">
+                <option value="14">14 hari</option>
+                <option value="30" selected>30 hari</option>
+                <option value="60">60 hari</option>
+                <option value="90">90 hari</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:10px;">
+            <button type="submit" class="primary">Simpan &amp; Rotasi PIN</button>
+          </div>
+        </form>
+      </div>
+      <p class="small rt-hide-note">Masuk Mode RT terlebih dahulu untuk mengganti PIN secara berkala.</p>
     </section>
   </main>
 
-  <script>
-    const DEFAULT_PIN = "1234";
-    const STORAGE_KEY = "rt01_patrol_state_v1";
-    let isRT = false;
+  <!-- MODAL PIN -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">Masuk Mode RT</h3>
+      <p class="small" style="margin:0 0 10px;">Masukkan PIN pengurus RT 01.</p>
+      <form onsubmit="verifyPin(event)">
+        <label>PIN</label>
+        <input id="pinInput" type="password" inputmode="numeric" required autofocus placeholder="Masukkan PIN" />
+        <div id="pinError" class="small" style="color:var(--danger); margin-top:6px;"></div>
+        <div class="actions" style="margin-top:12px;">
+          <button type="submit" class="primary">Masuk</button>
+          <button type="button" onclick="closePinModal()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    const defaultState = {
-      kas: [{ ket: "Saldo awal kas", nominal: 0 }],
-      warga: [
-        { nama: "Bpk Suryana", kk: "3205120101010001", status: "Aktif" }
-      ],
-      supabase: { url: "", key: "", room: "rt01_sukasono" }
-    };
+  <script>
+    const STORAGE_KEY = 'rt01_patrol_state_v1';
+    const CFG_KEY = 'rt01_patrol_cfg_v1';
+    const PIN_META_KEY = 'rt01_patrol_pin_meta_v1';
+    const DEFAULT_ROOM = 'rt01_sukasono';
+    const LEGACY_FALLBACK_PIN = '1234'; // hanya aktif jika belum pernah dirotasi
+
+    let isRT = false;
+    let state = loadState();
+    let cfg = loadCfg();
+
+    function defaultState() {
+      return { kas: [], warga: [], reports: [] };
+    }
 
     function loadState() {
       try {
-        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : defaultState();
+        return {
+          kas: Array.isArray(parsed.kas) ? parsed.kas : [],
+          warga: Array.isArray(parsed.warga) ? parsed.warga : [],
+          reports: Array.isArray(parsed.reports) ? parsed.reports : []
+        };
       } catch {
-        return structuredClone(defaultState);
+        return defaultState();
       }
     }
 
-    let state = loadState();
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          url: (parsed.url || '').trim(),
+          key: (parsed.key || '').trim(),
+          room: DEFAULT_ROOM
+        };
+      } catch {
+        return { url: '', key: '', room: DEFAULT_ROOM };
+      }
+    }
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function loadPinMeta() {
+      try {
+        return JSON.parse(localStorage.getItem(PIN_META_KEY) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function switchTab(name) {
+      ['kas', 'warga', 'laporan', 'pengaturan'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function openPinModal() {
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      document.getElementById('pinInput').focus();
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    async function verifyPin(e) {
+      e.preventDefault();
+      const input = document.getElementById('pinInput').value.trim();
+      const meta = loadPinMeta();
+      const errEl = document.getElementById('pinError');
+
+      if (meta && meta.hash) {
+        const h = await sha256(input);
+        if (h === meta.hash) {
+          isRT = true;
+          closePinModal();
+          renderAuth();
+          return;
+        }
+        errEl.textContent = 'PIN salah.';
+        return;
+      }
+
+      if (input === LEGACY_FALLBACK_PIN) {
+        isRT = true;
+        closePinModal();
+        renderAuth();
+        alert('Anda masuk memakai PIN awal 1234. Segera ganti PIN di menu Pengaturan agar lebih aman.');
+      } else {
+        errEl.textContent = 'PIN salah.';
+      }
+    }
+
+    function logoutRT() {
+      isRT = false;
+      renderAuth();
+    }
+
+    async function changePin(e) {
+      e.preventDefault();
+      if (!isRT) return;
+      const pinBaru = document.getElementById('pinBaru').value.trim();
+      const days = Number(document.getElementById('pinDays').value || 30);
+      if (pinBaru === LEGACY_FALLBACK_PIN || /^(\d)\1+$/.test(pinBaru)) {
+        alert('Pilih PIN yang lebih kuat (jangan 1234 atau angka kembar).');
+        return;
+      }
+      const hash = await sha256(pinBaru);
+      const now = Date.now();
+      const meta = {
+        hash,
+        updatedAt: now,
+        expiresAt: now + days * 24 * 60 * 60 * 1000,
+        days
+      };
+      localStorage.setItem(PIN_META_KEY, JSON.stringify(meta));
+      document.getElementById('pinBaru').value = '';
+      renderPinMeta();
+      alert('PIN berhasil dirotasi. Berlaku ' + days + ' hari.');
+    }
+
+    function renderPinMeta() {
+      const meta = loadPinMeta();
+      const el = document.getElementById('pinMeta');
+      const rem = document.getElementById('pinReminder');
+
+      if (!meta || !meta.hash) {
+        el.textContent = 'Masih memakai PIN awal (disarankan segera diganti)';
+        rem.textContent = 'Rotasi PIN belum diatur';
+        rem.classList.remove('hidden');
+        return;
+      }
+
+      const sisaHari = Math.ceil((meta.expiresAt - Date.now()) / (24 * 60 * 60 * 1000));
+      const tglExp = new Date(meta.expiresAt).toLocaleDateString('id-ID');
+      el.textContent = `Aktif (kedaluwarsa ${tglExp}, sisa ${Math.max(0, sisaHari)} hari)`;
+
+      if (sisaHari <= 0) {
+        rem.textContent = 'PIN sudah waktunya dirotasi!';
+        rem.classList.remove('hidden');
+      } else if (sisaHari <= 5) {
+        rem.textContent = `PIN akan kedaluwarsa ${sisaHari} hari lagi`;
+        rem.classList.remove('hidden');
+      } else {
+        rem.classList.add('hidden');
+      }
+    }
+
+    function renderAuth() {
+      document.getElementById('modeBadge').textContent = isRT ? 'Mode: RT (Admin)' : 'Mode: Warga';
+      document.getElementById('modeBadge').className = isRT ? 'badge rt' : 'badge';
+      document.getElementById('btnMasukRT').classList.toggle('hidden', isRT);
+      document.getElementById('btnKeluarRT').classList.toggle('hidden', !isRT);
+      document.querySelectorAll('.rt-only').forEach(el => el.classList.toggle('hidden', !isRT));
+      document.querySelectorAll('.rt-hide-note').forEach(el => el.classList.toggle('hidden', isRT));
+      renderPinMeta();
+      renderAll();
     }
 
     function maskKK(kk) {
-      if (isRT) return kk;
-      return kk.slice(0, 4) + "••••••••" + kk.slice(-4);
+      const s = String(kk || '');
+      if (isRT) return s;
+      if (s.length <= 6) return '••••••';
+      return s.slice(0, 4) + '••••••••' + s.slice(-4);
     }
 
-    function render() {
-      document.getElementById("roleBadge").textContent = isRT ? "Mode: RT (Terbuka)" : "Mode: Warga";
-      document.getElementById("btnAuth").textContent = isRT ? "Keluar RT" : "Masuk RT";
-      document.getElementById("rtKasForm").classList.toggle("hidden", !isRT);
-      document.getElementById("rtBackupBox").classList.toggle("hidden", !isRT);
-
-      document.getElementById("kasBody").innerHTML = state.kas.map(i =>
-        `<tr><td>${escapeHtml(i.ket)}</td><td>Rp ${Number(i.nominal || 0).toLocaleString("id-ID")}</td></tr>`
-      ).join("");
-
-      document.getElementById("wargaBody").innerHTML = state.warga.map(w =>
-        `<tr><td>${escapeHtml(w.nama)}</td><td>${escapeHtml(maskKK(w.kk))}</td><td>${escapeHtml(w.status)}</td></tr>`
-      ).join("");
-
-      document.getElementById("sbUrl").value = state.supabase.url || "";
-      document.getElementById("sbKey").value = state.supabase.key || "";
-      document.getElementById("sbRoom").value = state.supabase.room || "rt01_sukasono";
+    function maskName(name) {
+      const s = (name || '').trim();
+      if (!s) return 'Warga (Anonim)';
+      if (isRT) return s;
+      return s[0] + '***';
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    function formatRp(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     }
 
-    function showTab(name) {
-      for (const t of ["kas", "warga", "setting"]) {
-        document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== name);
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      // Kas
+      let saldo = 0;
+      const kasBody = document.getElementById('kasBody');
+      kasBody.innerHTML = state.kas.map((item, idx) => {
+        saldo += item.jenis === 'masuk' ? Number(item.nominal) : -Number(item.nominal);
+        return `<tr>
+          <td>${escapeHtml(item.tanggal)}</td>
+          <td>${escapeHtml(item.keterangan)}</td>
+          <td>${item.jenis === 'masuk' ? 'Masuk' : 'Keluar'}</td>
+          <td>${formatRp(item.nominal)}</td>
+          <td class="rt-only ${isRT ? '' : 'hidden'}"><button class="danger" onclick="delKas(${idx})">Hapus</button></td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="small">Belum ada transaksi kas.</td></tr>`;
+      document.getElementById('saldoKas').textContent = formatRp(saldo);
+
+      // Warga
+      const wargaBody = document.getElementById('wargaBody');
+      wargaBody.innerHTML = state.warga.map((w, idx) => `<tr>
+        <td>${escapeHtml(w.nama)}</td>
+        <td>${escapeHtml(maskKK(w.kk))}</td>
+        <td>${escapeHtml(w.alamat)}</td>
+        <td class="rt-only ${isRT ? '' : 'hidden'}"><button class="danger" onclick="delWarga(${idx})">Hapus</button></td>
+      </tr>`).join('') || `<tr><td colspan="4" class="small">Belum ada data warga.</td></tr>`;
+
+      // Laporan Warga
+      const lapEl = document.getElementById('laporanList');
+      lapEl.innerHTML = state.reports.map((r, idx) => `
+        <div class="list-item">
+          <div class="row-between">
+            <strong>[${escapeHtml(r.kategori)}] ${escapeHtml(r.lokasi)}</strong>
+            <span class="badge">${escapeHtml(r.status || 'Menunggu')}</span>
+          </div>
+          <p style="margin:6px 0;">${escapeHtml(r.isi)}</p>
+          <div class="small">Pelapor: ${escapeHtml(maskName(r.pelapor))} · ${escapeHtml(r.tanggal)}</div>
+          ${r.catatanRT ? `<div class="small" style="margin-top:4px; color:var(--primary-dark);"><strong>Catatan RT:</strong> ${escapeHtml(r.catatanRT)}</div>` : ''}
+          ${isRT ? `
+            <div class="actions" style="margin-top:8px;">
+              <select onchange="updateReportStatus(${idx}, this.value)" style="width:auto;">
+                <option ${r.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                <option ${r.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                <option ${r.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              </select>
+              <button onclick="editReportNote(${idx})">Catatan RT</button>
+              <button class="danger" onclick="delReport(${idx})">Hapus</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') || `<p class="small" style="margin-top:12px;">Belum ada laporan warga.</p>`;
+    }
+
+    async function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (cfg.url && cfg.key) {
+        await pushToSupabase();
       }
-      document.getElementById("tabKas").classList.toggle("active", name === "kas");
-      document.getElementById("tabWarga").classList.toggle("active", name === "warga");
-      document.getElementById("tabSetting").classList.toggle("active", name === "setting");
     }
 
-    function toggleAuth() {
-      if (isRT) { isRT = false; render(); return; }
-      const pin = prompt("Masukkan PIN RT (default: 1234):");
-      if (pin === DEFAULT_PIN) { isRT = true; render(); }
-      else if (pin !== null) { alert("PIN salah."); }
-    }
-
-    function addKas() {
+    async function addKas(e) {
+      e.preventDefault();
       if (!isRT) return;
-      const ket = document.getElementById("kasKet").value.trim();
-      const nominal = Number(document.getElementById("kasNominal").value || 0);
-      if (!ket) return;
-      state.kas.unshift({ ket, nominal });
-      saveLocal();
-      document.getElementById("kasKet").value = "";
-      document.getElementById("kasNominal").value = "";
-      render();
-      syncSupabase("upsert");
+      state.kas.unshift({
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        jenis: document.getElementById('kasJenis').value,
+        nominal: Number(document.getElementById('kasNominal').value),
+        keterangan: document.getElementById('kasKet').value.trim()
+      });
+      e.target.reset();
+      await persistState();
     }
 
-    async function saveSupabase() {
-      state.supabase = {
-        url: document.getElementById("sbUrl").value.trim().replace(/\/+$/, ""),
-        key: document.getElementById("sbKey").value.trim(),
-        room: document.getElementById("sbRoom").value.trim() || "rt01_sukasono"
+    async function delKas(idx) {
+      if (!isRT) return;
+      state.kas.splice(idx, 1);
+      await persistState();
+    }
+
+    async function addWarga(e) {
+      e.preventDefault();
+      if (!isRT) return;
+      state.warga.push({
+        nama: document.getElementById('wargaNama').value.trim(),
+        kk: document.getElementById('wargaKK').value.trim(),
+        alamat: document.getElementById('wargaAlamat').value.trim()
+      });
+      e.target.reset();
+      await persistState();
+    }
+
+    async function delWarga(idx) {
+      if (!isRT) return;
+      state.warga.splice(idx, 1);
+      await persistState();
+    }
+
+    async function addLaporan(e) {
+      e.preventDefault();
+      state.reports.unshift({
+        kategori: document.getElementById('lapKategori').value,
+        lokasi: document.getElementById('lapLokasi').value.trim(),
+        pelapor: document.getElementById('lapPelapor').value.trim(),
+        isi: document.getElementById('lapIsi').value.trim(),
+        status: 'Menunggu',
+        catatanRT: '',
+        tanggal: new Date().toLocaleDateString('id-ID')
+      });
+      e.target.reset();
+      await persistState();
+      alert('Laporan warga terkirim.');
+    }
+
+    async function updateReportStatus(idx, status) {
+      if (!isRT) return;
+      state.reports[idx].status = status;
+      await persistState();
+    }
+
+    async function editReportNote(idx) {
+      if (!isRT) return;
+      const note = prompt('Catatan tindak lanjut RT:', state.reports[idx].catatanRT || '');
+      if (note === null) return;
+      state.reports[idx].catatanRT = note.trim();
+      await persistState();
+    }
+
+    async function delReport(idx) {
+      if (!isRT) return;
+      state.reports.splice(idx, 1);
+      await persistState();
+    }
+
+    function exportBackup() {
+      if (!isRT) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-rt01-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function supaHeaders() {
+      return {
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + cfg.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
       };
-      saveLocal();
-      await syncSupabase("pull");
     }
 
-    async function syncSupabase(mode) {
-      const { url, key, room } = state.supabase;
-      const statusEl = document.getElementById("sbStatus");
-      if (!url || !key) {
-        statusEl.textContent = "Tersimpan lokal. Isi URL & Anon Key Supabase untuk sinkronisasi.";
+    async function saveAndConnect() {
+      cfg.url = document.getElementById('cfgUrl').value.trim().replace(/\/+$/, '');
+      cfg.key = document.getElementById('cfgKey').value.trim();
+      cfg.room = DEFAULT_ROOM;
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      await pullFromSupabase();
+    }
+
+    async function pullFromSupabase() {
+      const statusEl = document.getElementById('syncStatus');
+      if (!cfg.url || !cfg.key) {
+        statusEl.textContent = 'Tersimpan lokal. Isi URL & Anon Key Supabase untuk sinkronisasi.';
         return;
       }
       try {
-        const endpoint = `${url}/rest/v1/rt_rooms?room_code=eq.${encodeURIComponent(room)}`;
-        const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
-        if (mode === "upsert" && isRT) {
-          await fetch(`${url}/rest/v1/rt_rooms?on_conflict=room_code`, {
-            method: "POST",
-            headers: { ...headers, Prefer: "resolution=merge-duplicates" },
-            body: JSON.stringify([{ room_code: room, payload: { kas: state.kas, warga: state.warga } }])
-          });
-          statusEl.textContent = `Tersinkron ke ruang ${room}.`;
+        const endpoint = `${cfg.url}/rest/v1/rt_rooms?room_code=eq.${encodeURIComponent(cfg.room)}&select=payload,updated_at`;
+        const res = await fetch(endpoint, { headers: supaHeaders() });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const p = rows[0].payload;
+          state = {
+            kas: Array.isArray(p.kas) ? p.kas : [],
+            warga: Array.isArray(p.warga) ? p.warga : [],
+            reports: Array.isArray(p.reports) ? p.reports : []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          statusEl.textContent = `Terhubung ke ruang ${cfg.room} (update: ${new Date(rows[0].updated_at).toLocaleString('id-ID')}).`;
         } else {
-          const res = await fetch(endpoint, { headers });
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows[0]?.payload) {
-            state.kas = rows[0].payload.kas || state.kas;
-            state.warga = rows[0].payload.warga || state.warga;
-            saveLocal();
-            render();
-            statusEl.textContent = `Terhubung ke ruang ${room}.`;
-          } else {
-            statusEl.textContent = `Koneksi terbaca, ruang ${room} belum punya data.`;
-          }
+          statusEl.textContent = `Koneksi terbaca, ruang ${cfg.room} belum punya data.`;
         }
-      } catch (e) {
-        statusEl.textContent = "Gagal sinkron Supabase: " + e.message;
+      } catch (err) {
+        statusEl.textContent = 'Gagal sinkronisasi: ' + err.message;
       }
     }
 
-    function exportJson() {
-      if (!isRT) return;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "backup-rt01-patrol.json";
-      a.click();
+    async function pushToSupabase() {
+      const statusEl = document.getElementById('syncStatus');
+      try {
+        const endpoint = `${cfg.url}/rest/v1/rt_rooms?on_conflict=room_code`;
+        const body = [{
+          room_code: cfg.room,
+          payload: state,
+          updated_at: new Date().toISOString()
+        }];
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: supaHeaders(),
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        statusEl.textContent = `Tersinkron ke ruang ${cfg.room} (${new Date().toLocaleTimeString('id-ID')}).`;
+      } catch (err) {
+        statusEl.textContent = 'Simpan lokal OK, gagal kirim Supabase: ' + err.message;
+      }
     }
 
-    render();
-    syncSupabase("pull");
+    // Init
+    document.getElementById('cfgUrl').value = cfg.url;
+    document.getElementById('cfgKey').value = cfg.key;
+    document.getElementById('cfgRoom').value = DEFAULT_ROOM;
+    renderAuth();
+    if (cfg.url && cfg.key) pullFromSupabase();
   </script>
 </body>
 </html>
