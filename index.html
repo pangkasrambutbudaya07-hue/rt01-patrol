@@ -72,3 +72,785 @@
       border-color: var(--primary);
     }
     button.danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--wa);
+      color: #fff;
+      border-color: var(--wa);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .btn-wa:hover { background: var(--wa-dark); }
+    .badge {
+      background: #e5e7eb;
+      color: #111827;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge.admin { background: #dcfce7; color: #166534; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .stat small { color: var(--muted); display: block; }
+    .stat strong { font-size: 18px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f9fafb; }
+    .table-wrap { overflow-x: auto; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .report-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .admin-only { display: none; }
+    body.is-admin th.admin-only,
+    body.is-admin td.admin-only { display: table-cell; }
+    body.is-admin button.admin-only,
+    body.is-admin a.admin-only { display: inline-flex; }
+    .admin-only-block { display: none; }
+    body.is-admin .admin-only-block { display: block; }
+    #errBox {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 10px 12px;
+      margin: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 12px;
+    }
+  </style>
+  <script>
+    window.addEventListener('error', function (e) {
+      var box = document.getElementById('errBox');
+      if (!box) return;
+      box.style.display = 'block';
+      box.textContent = 'JS Error: ' + (e.message || '') + ' (baris ' + (e.lineno || 0) + ')';
+    });
+  </script>
+</head>
+<body>
+  <div id="errBox"></div>
+
+  <header>
+    <h1>RT 01 Bpk Suryana — Sistem Online</h1>
+    <p>Kp. Patrol RT 01 RW 01, Ds. Sukasono, Kec. Sukawening, Kab. Garut</p>
+  </header>
+
+  <div class="container">
+    <div class="card toolbar">
+      <div class="nav-group">
+        <button type="button" class="secondary" onclick="showTab('kas')">Kas RT</button>
+        <button type="button" class="secondary" onclick="showTab('warga')">Data Warga</button>
+        <button type="button" class="secondary" onclick="showTab('laporan')">Laporan Warga</button>
+        <button type="button" class="secondary admin-only" onclick="showTab('arsip')">Arsip KK</button>
+        <button type="button" class="secondary" onclick="showTab('pengaturan')">Pengaturan</button>
+        <a id="btnWaRt" class="btn-wa" href="https://wa.me/6283835920509" target="_blank" rel="noopener noreferrer">
+          Hubungi RT (WA)
+        </a>
+      </div>
+      <div class="auth-group">
+        <span id="modeBadge" class="badge">Mode: Warga</span>
+        <button type="button" id="btnMasukRt" onclick="masukRt()">Masuk RT</button>
+        <button type="button" id="btnKeluarRt" class="danger admin-only" onclick="keluarRt()">Keluar RT</button>
+      </div>
+    </div>
+
+    <section id="tab-kas" class="card tab-panel">
+      <h2>Kas RT</h2>
+      <div class="grid-3">
+        <div class="stat"><small>Pemasukan</small><strong id="kasMasuk">Rp 0</strong></div>
+        <div class="stat"><small>Pengeluaran</small><strong id="kasKeluar">Rp 0</strong></div>
+        <div class="stat"><small>Saldo</small><strong id="kasSaldo">Rp 0</strong></div>
+      </div>
+
+      <form id="formKas" class="form-grid admin-only-block" onsubmit="tambahKas(event)">
+        <select id="kasTipe" required>
+          <option value="masuk">Pemasukan</option>
+          <option value="keluar">Pengeluaran</option>
+        </select>
+        <input id="kasKet" type="text" placeholder="Keterangan (mis. Iuran / Kerja bakti)" required />
+        <input id="kasNominal" type="number" min="1" placeholder="Nominal (Rp)" required />
+        <button type="submit">Simpan Transaksi</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Keterangan</th>
+              <th>Nominal</th>
+              <th class="admin-only">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyKas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-warga" class="card tab-panel" style="display:none;">
+      <h2>Data Warga</h2>
+      <form id="formWarga" class="form-grid admin-only-block" onsubmit="tambahWarga(event)">
+        <input id="wargaNama" type="text" placeholder="Nama Kepala Keluarga / Warga" required />
+        <input id="wargaKk" type="text" placeholder="No. KK (16 digit)" required />
+        <input id="wargaHp" type="tel" placeholder="No. HP / WA (08xx)" />
+        <input id="wargaAlamat" type="text" placeholder="Catatan rumah / gang" />
+        <button type="submit">Tambah Warga</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>No. KK</th>
+              <th>Catatan</th>
+              <th>WA</th>
+              <th class="admin-only">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyWarga"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-laporan" class="card tab-panel" style="display:none;">
+      <h2>Laporan Warga</h2>
+      <form id="formLaporan" class="form-grid" onsubmit="kirimLaporan(event)">
+        <select id="lapKategori" required>
+          <option value="Keamanan">Keamanan</option>
+          <option value="Fasilitas">Fasilitas / Jalan / Lampu</option>
+          <option value="Kebersihan">Kebersihan</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <input id="lapJudul" type="text" placeholder="Lokasi / Judul singkat" required />
+        <input id="lapNama" type="text" placeholder="Nama pelapor (opsional)" />
+        <input id="lapHp" type="tel" placeholder="No. HP / WA pelapor (opsional, 08xx)" />
+        <textarea id="lapIsi" rows="3" placeholder="Tulis isi laporan warga..." style="grid-column: 1 / -1;" required></textarea>
+        <button type="submit" style="grid-column: 1 / -1;">Kirim Laporan</button>
+      </form>
+      <div id="listLaporan"></div>
+    </section>
+
+    <section id="tab-arsip" class="card tab-panel" style="display:none;">
+      <h2>Arsip KK (Khusus Mode RT)</h2>
+      <form id="formArsipKk" class="form-grid admin-only-block" onsubmit="uploadArsipKk(event)">
+        <input id="kkNamaKk" type="text" placeholder="Nama Kepala Keluarga" required />
+        <input id="kkNomor" type="text" placeholder="No. KK (16 digit)" required />
+        <input id="kkFile" type="file" accept="image/*,application/pdf" required />
+        <button type="submit">Upload KK</button>
+      </form>
+      <p id="arsipStatus" class="muted">Simpan file di bucket privat <code>kk_arsip</code> Supabase Storage.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kepala Keluarga</th>
+              <th>No. KK</th>
+              <th>File</th>
+              <th class="admin-only">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyArsipKk"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-pengaturan" class="card tab-panel" style="display:none;">
+      <h2>Sinkronisasi Online (Supabase)</h2>
+      <div class="form-grid">
+        <input id="sbUrl" type="text" placeholder="Supabase Project URL" />
+        <input id="sbKey" type="text" placeholder="Supabase Anon Key" />
+        <input id="sbRoom" type="text" placeholder="Kode Ruang RT" readonly />
+      </div>
+      <button type="button" onclick="simpanKoneksi(true)">Simpan &amp; Hubungkan</button>
+      <p id="sbStatus" class="muted">Menyiapkan koneksi...</p>
+
+      <div class="admin-only-block" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <h3>Pengaturan Pengurus RT (Khusus Mode RT)</h3>
+        <div class="form-grid">
+          <input id="inputHpRt" type="tel" placeholder="No. HP RT (083835920509)" />
+          <button type="button" onclick="simpanHpRt()">Simpan No. HP RT</button>
+          <input id="inputPinBaru" type="password" inputmode="numeric" maxlength="12" placeholder="PIN baru (minimal 6 digit)" />
+          <button type="button" onclick="simpanPinBaru()">Ganti PIN RT</button>
+        </div>
+        <div class="nav-group" style="margin-top:10px;">
+          <button type="button" class="secondary" onclick="exportJson()">Backup JSON</button>
+          <label class="btn-wa" style="background:#374151;border-color:#374151;cursor:pointer;">
+            Restore JSON
+            <input type="file" accept="application/json" style="display:none;" onchange="importJson(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_ROOM = 'rt01_sukasono';
+    const DEFAULT_RT_PHONE = '083835920509';
+    const KK_BUCKET = 'kk_arsip';
+    const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+    const LS_CFG = 'rt01_sb_cfg_v1';
+    const LS_ADMIN = 'rt01_is_admin_v1';
+    const LS_PIN_HASH = 'rt01_pin_hash_v1';
+
+    let isAdmin = sessionStorage.getItem(LS_ADMIN) === '1';
+    let state = {
+      kas: [],
+      warga: [],
+      reports: [],
+      kkArchives: [],
+      rtPhone: DEFAULT_RT_PHONE
+    };
+
+    function normalizeState(raw) {
+      const p = raw && typeof raw === 'object' ? raw : {};
+      return {
+        kas: Array.isArray(p.kas) ? p.kas : [],
+        warga: Array.isArray(p.warga) ? p.warga : [],
+        reports: Array.isArray(p.reports) ? p.reports : [],
+        kkArchives: Array.isArray(p.kkArchives) ? p.kkArchives : [],
+        rtPhone: p.rtPhone || DEFAULT_RT_PHONE
+      };
+    }
+
+    function toWaUrl(phone, pesan) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      const q = pesan ? '?text=' + encodeURIComponent(pesan) : '';
+      return 'https://wa.me/' + digits + q;
+    }
+
+    function maskKk(kk) {
+      const digits = String(kk || '').replace(/\D/g, '');
+      if (!digits) return '-';
+      if (isAdmin) return digits;
+      return digits.slice(0, 4) + '••••••••' + digits.slice(-4);
+    }
+
+    function formatRp(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function fallbackHash(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv_' + (h >>> 0).toString(16);
+    }
+
+    async function hashPin(text) {
+      if (window.crypto && crypto.subtle && location.protocol === 'https:') {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return fallbackHash(text);
+    }
+
+    function getCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_CFG) || '{}');
+        return {
+          url: (raw.url || 'https://exlaxlvcyeekqxjkwjqj.supabase.co').trim(),
+          key: (raw.key || '').trim(),
+          room: DEFAULT_ROOM
+        };
+      } catch (e) {
+        return { url: 'https://exlaxlvcyeekqxjkwjqj.supabase.co', key: '', room: DEFAULT_ROOM };
+      }
+    }
+
+    function showTab(name) {
+      if (name === 'arsip' && !isAdmin) name = 'kas';
+      document.querySelectorAll('.tab-panel').forEach(function (el) {
+        el.style.display = 'none';
+      });
+      const target = document.getElementById('tab-' + name);
+      if (target) target.style.display = 'block';
+    }
+
+    function updateAuthUi() {
+      document.body.classList.toggle('is-admin', isAdmin);
+      const badge = document.getElementById('modeBadge');
+      badge.textContent = isAdmin ? 'Mode: RT' : 'Mode: Warga';
+      badge.classList.toggle('admin', isAdmin);
+      document.getElementById('btnMasukRt').style.display = isAdmin ? 'none' : 'inline-block';
+
+      const arsipVisible = document.getElementById('tab-arsip').style.display === 'block';
+      if (!isAdmin && arsipVisible) showTab('kas');
+
+      syncWaRtUi();
+      renderKas();
+      renderWarga();
+      renderLaporan();
+      renderArsipKk();
+    }
+
+    async function masukRt() {
+      const pin = prompt('Masukkan PIN Pengurus RT:');
+      if (pin === null) return;
+      const clean = pin.trim();
+      const savedHash = localStorage.getItem(LS_PIN_HASH);
+      let ok = false;
+
+      if (savedHash) {
+        ok = (await hashPin(clean)) === savedHash;
+      } else {
+        if (window.crypto && crypto.subtle && location.protocol === 'https:') {
+          ok = (await hashPin(clean)) === DEFAULT_PIN_HASH;
+        } else {
+          ok = clean === '1234';
+        }
+      }
+
+      if (!ok) {
+        alert('PIN salah.');
+        return;
+      }
+      isAdmin = true;
+      sessionStorage.setItem(LS_ADMIN, '1');
+      updateAuthUi();
+    }
+
+    function keluarRt() {
+      isAdmin = false;
+      sessionStorage.removeItem(LS_ADMIN);
+      updateAuthUi();
+    }
+
+    function syncWaRtUi() {
+      const hp = state.rtPhone || DEFAULT_RT_PHONE;
+      const link = document.getElementById('btnWaRt');
+      if (link) {
+        link.href = toWaUrl(hp, 'Halo Pengurus RT 01 Kp. Patrol, Ds. Sukasono, Garut.');
+      }
+      const input = document.getElementById('inputHpRt');
+      if (input && document.activeElement !== input) input.value = hp;
+    }
+
+    function simpanHpRt() {
+      if (!isAdmin) return;
+      const val = (document.getElementById('inputHpRt').value || '').trim() || DEFAULT_RT_PHONE;
+      state.rtPhone = val;
+      syncWaRtUi();
+      saveAndSync();
+    }
+
+    async function simpanPinBaru() {
+      if (!isAdmin) return;
+      const pinBaru = (document.getElementById('inputPinBaru').value || '').trim();
+      if (pinBaru.length < 6) {
+        alert('Gunakan minimal 6 digit PIN baru.');
+        return;
+      }
+      const h = await hashPin(pinBaru);
+      localStorage.setItem(LS_PIN_HASH, h);
+      document.getElementById('inputPinBaru').value = '';
+      alert('PIN RT berhasil diperbarui di perangkat ini.');
+    }
+
+    function tambahKas(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      state.kas.unshift({
+        id: Date.now().toString(),
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        tipe: document.getElementById('kasTipe').value,
+        ket: document.getElementById('kasKet').value.trim(),
+        nominal: Number(document.getElementById('kasNominal').value || 0)
+      });
+      e.target.reset();
+      renderKas();
+      saveAndSync();
+    }
+
+    function hapusKas(id) {
+      if (!isAdmin) return;
+      state.kas = state.kas.filter(function (x) { return x.id !== id; });
+      renderKas();
+      saveAndSync();
+    }
+
+    function renderKas() {
+      const items = state.kas;
+      const masuk = items.filter(function (x) { return x.tipe === 'masuk'; }).reduce(function (a, b) { return a + Number(b.nominal || 0); }, 0);
+      const keluar = items.filter(function (x) { return x.tipe === 'keluar'; }).reduce(function (a, b) { return a + Number(b.nominal || 0); }, 0);
+      document.getElementById('kasMasuk').textContent = formatRp(masuk);
+      document.getElementById('kasKeluar').textContent = formatRp(keluar);
+      document.getElementById('kasSaldo').textContent = formatRp(masuk - keluar);
+
+      document.getElementById('tbodyKas').innerHTML = items.map(function (x) {
+        return '<tr>' +
+          '<td>' + x.tanggal + '</td>' +
+          '<td>' + (x.tipe === 'masuk' ? 'Masuk' : 'Keluar') + '</td>' +
+          '<td>' + escapeHtml(x.ket) + '</td>' +
+          '<td>' + formatRp(x.nominal) + '</td>' +
+          '<td class="admin-only"><button type="button" class="danger" onclick="hapusKas(\'' + x.id + '\')">Hapus</button></td>' +
+          '</tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">Belum ada transaksi.</td></tr>';
+    }
+
+    function tambahWarga(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      state.warga.push({
+        id: Date.now().toString(),
+        nama: document.getElementById('wargaNama').value.trim(),
+        kk: document.getElementById('wargaKk').value.trim(),
+        hp: document.getElementById('wargaHp').value.trim(),
+        alamat: document.getElementById('wargaAlamat').value.trim()
+      });
+      e.target.reset();
+      renderWarga();
+      saveAndSync();
+    }
+
+    function hapusWarga(id) {
+      if (!isAdmin) return;
+      state.warga = state.warga.filter(function (x) { return x.id !== id; });
+      renderWarga();
+      saveAndSync();
+    }
+
+    function renderWarga() {
+      const items = state.warga;
+      document.getElementById('tbodyWarga').innerHTML = items.map(function (w) {
+        const waUrl = isAdmin ? toWaUrl(w.hp, 'Assalamualaikum ' + w.nama + ', info dari pengurus RT 01 Kp. Patrol.') : '';
+        const waCell = !isAdmin
+          ? '<span class="muted">Terkunci</span>'
+          : (waUrl ? '<a class="btn-wa" style="padding:4px 8px;font-size:12px;" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">Chat WA</a>' : '<span class="muted">-</span>');
+        return '<tr>' +
+          '<td>' + escapeHtml(w.nama) + '</td>' +
+          '<td>' + maskKk(w.kk) + '</td>' +
+          '<td>' + escapeHtml(w.alamat || '-') + '</td>' +
+          '<td>' + waCell + '</td>' +
+          '<td class="admin-only"><button type="button" class="danger" onclick="hapusWarga(\'' + w.id + '\')">Hapus</button></td>' +
+          '</tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">Belum ada data warga.</td></tr>';
+    }
+
+    function kirimLaporan(e) {
+      e.preventDefault();
+      state.reports.unshift({
+        id: Date.now().toString(),
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        kategori: document.getElementById('lapKategori').value,
+        judul: document.getElementById('lapJudul').value.trim(),
+        isi: document.getElementById('lapIsi').value.trim(),
+        nama: document.getElementById('lapNama').value.trim() || 'Warga',
+        hp: document.getElementById('lapHp').value.trim(),
+        status: 'Menunggu'
+      });
+      e.target.reset();
+      renderLaporan();
+      saveAndSync();
+    }
+
+    function ubahStatusLaporan(id, statusBaru) {
+      if (!isAdmin) return;
+      const item = state.reports.find(function (r) { return r.id === id; });
+      if (!item) return;
+      item.status = statusBaru;
+      renderLaporan();
+      saveAndSync();
+    }
+
+    function hapusLaporan(id) {
+      if (!isAdmin) return;
+      state.reports = state.reports.filter(function (r) { return r.id !== id; });
+      renderLaporan();
+      saveAndSync();
+    }
+
+    function renderLaporan() {
+      const box = document.getElementById('listLaporan');
+      const items = state.reports;
+      if (!items.length) {
+        box.innerHTML = '<p class="muted">Belum ada laporan warga.</p>';
+        return;
+      }
+      box.innerHTML = items.map(function (r) {
+        const waPelapor = (isAdmin && r.hp)
+          ? '<a class="btn-wa" style="padding:4px 8px;font-size:12px;" href="' + toWaUrl(r.hp, 'Halo ' + r.nama + ', menindaklanjuti laporan: ' + r.judul) + '" target="_blank" rel="noopener noreferrer">WA Pelapor</a>'
+          : '';
+        const kontrol = isAdmin
+          ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              waPelapor +
+              '<select onchange="ubahStatusLaporan(\'' + r.id + '\', this.value)">' +
+                '<option ' + (r.status === 'Menunggu' ? 'selected' : '') + '>Menunggu</option>' +
+                '<option ' + (r.status === 'Diproses' ? 'selected' : '') + '>Diproses</option>' +
+                '<option ' + (r.status === 'Selesai' ? 'selected' : '') + '>Selesai</option>' +
+              '</select>' +
+              '<button type="button" class="danger" onclick="hapusLaporan(\'' + r.id + '\')">Hapus</button>' +
+            '</div>'
+          : '';
+        return '<div class="report-card">' +
+          '<div class="report-head"><strong>[' + escapeHtml(r.kategori) + '] ' + escapeHtml(r.judul) + '</strong><span>' + escapeHtml(r.status) + ' • ' + escapeHtml(r.tanggal) + '</span></div>' +
+          '<p style="margin:6px 0;">' + escapeHtml(r.isi) + '</p>' +
+          '<small class="muted">Pelapor: ' + escapeHtml(r.nama) + '</small>' +
+          kontrol +
+          '</div>';
+      }).join('');
+    }
+
+    async function uploadArsipKk(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const cfg = getCfg();
+      const statusEl = document.getElementById('arsipStatus');
+      const nama = document.getElementById('kkNamaKk').value.trim();
+      const noKk = document.getElementById('kkNomor').value.replace(/\D/g, '');
+      const file = document.getElementById('kkFile').files && document.getElementById('kkFile').files[0];
+
+      if (!cfg.url || !cfg.key) {
+        statusEl.textContent = 'Atur dulu URL & Anon Key Supabase di Pengaturan.';
+        return;
+      }
+      if (!file || file.size > 5 * 1024 * 1024) {
+        statusEl.textContent = 'Pilih file gambar/PDF maksimal 5 MB.';
+        return;
+      }
+
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const objectPath = DEFAULT_ROOM + '/' + (noKk || 'tanpa_kk') + '_' + Date.now() + '.' + ext;
+
+      statusEl.textContent = 'Mengunggah arsip KK...';
+      try {
+        const res = await fetch(cfg.url + '/storage/v1/object/' + KK_BUCKET + '/' + objectPath, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: 'Bearer ' + cfg.key,
+            'Content-Type': file.type || 'application/octet-stream',
+            'x-upsert': 'false'
+          },
+          body: file
+        });
+        if (!res.ok) throw new Error('Upload gagal (HTTP ' + res.status + ')');
+
+        state.kkArchives.unshift({
+          id: Date.now().toString(),
+          tanggal: new Date().toLocaleDateString('id-ID'),
+          nama: nama,
+          kk: noKk,
+          path: objectPath,
+          namaFile: file.name
+        });
+
+        e.target.reset();
+        renderArsipKk();
+        await saveAndSync();
+        statusEl.textContent = 'Arsip KK berhasil diunggah.';
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    }
+
+    async function bukaArsipKk(path) {
+      if (!isAdmin) return;
+      const cfg = getCfg();
+      const statusEl = document.getElementById('arsipStatus');
+      try {
+        const res = await fetch(cfg.url + '/storage/v1/object/sign/' + KK_BUCKET + '/' + path, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: 'Bearer ' + cfg.key,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ expiresIn: 120 })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const signedUrl = (data.signedURL && data.signedURL.indexOf('http') === 0)
+          ? data.signedURL
+          : (cfg.url + '/storage/v1' + data.signedURL);
+        window.open(signedUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) {
+        statusEl.textContent = 'Gagal membuka file: ' + err.message;
+      }
+    }
+
+    async function hapusArsipKk(id) {
+      if (!isAdmin) return;
+      const cfg = getCfg();
+      const item = state.kkArchives.find(function (x) { return x.id === id; });
+      if (!item) return;
+
+      try {
+        await fetch(cfg.url + '/storage/v1/object/' + KK_BUCKET + '/' + item.path, {
+          method: 'DELETE',
+          headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key }
+        });
+      } catch (e) {}
+
+      state.kkArchives = state.kkArchives.filter(function (x) { return x.id !== id; });
+      renderArsipKk();
+      await saveAndSync();
+    }
+
+    function renderArsipKk() {
+      const tbody = document.getElementById('tbodyArsipKk');
+      if (!tbody) return;
+      if (!isAdmin) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">Masuk Mode RT untuk melihat arsip KK.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.kkArchives.map(function (x) {
+        return '<tr>' +
+          '<td>' + escapeHtml(x.tanggal) + '</td>' +
+          '<td>' + escapeHtml(x.nama) + '</td>' +
+          '<td>' + escapeHtml(x.kk) + '</td>' +
+          '<td><button type="button" class="secondary" onclick="bukaArsipKk(\'' + escapeHtml(x.path) + '\')">Lihat / Unduh</button></td>' +
+          '<td class="admin-only"><button type="button" class="danger" onclick="hapusArsipKk(\'' + x.id + '\')">Hapus</button></td>' +
+          '</tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">Belum ada arsip KK.</td></tr>';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    async function simpanKoneksi(testLoad) {
+      const url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('sbKey').value.trim();
+      localStorage.setItem(LS_CFG, JSON.stringify({ url: url, key: key, room: DEFAULT_ROOM }));
+      if (testLoad) await loadFromSupabase();
+    }
+
+    async function loadFromSupabase() {
+      const cfg = getCfg();
+      const statusEl = document.getElementById('sbStatus');
+      if (!cfg.url || !cfg.key) {
+        statusEl.textContent = 'Isi URL & Anon Key Supabase untuk sinkronisasi.';
+        return;
+      }
+      try {
+        const res = await fetch(
+          cfg.url + '/rest/v1/rt_rooms?room_code=eq.' + encodeURIComponent(cfg.room) + '&select=payload',
+          { headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key } }
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (rows.length && rows[0].payload) {
+          state = normalizeState(rows[0].payload);
+          statusEl.textContent = 'Terhubung ke ruang ' + cfg.room + '.';
+        } else {
+          statusEl.textContent = 'Koneksi terbaca, ruang ' + cfg.room + ' belum punya data.';
+        }
+        updateAuthUi();
+      } catch (err) {
+        statusEl.textContent = 'Gagal terhubung: ' + err.message;
+      }
+    }
+
+    async function saveAndSync() {
+      const cfg = getCfg();
+      const statusEl = document.getElementById('sbStatus');
+      if (!cfg.url || !cfg.key) return;
+      try {
+        const res = await fetch(cfg.url + '/rest/v1/rt_rooms?on_conflict=room_code', {
+          method: 'POST',
+          headers: {
+            apikey: cfg.key,
+            Authorization: 'Bearer ' + cfg.key,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify([{
+            room_code: cfg.room,
+            payload: state,
+            updated_at: new Date().toISOString()
+          }])
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        statusEl.textContent = 'Tersinkron ke ruang ' + cfg.room + '.';
+      } catch (err) {
+        statusEl.textContent = 'Gagal simpan ke cloud: ' + err.message;
+      }
+    }
+
+    function exportJson() {
+      if (!isAdmin) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup_' + DEFAULT_ROOM + '.json';
+      a.click();
+    }
+
+    function importJson(e) {
+      if (!isAdmin) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          state = normalizeState(JSON.parse(reader.result));
+          updateAuthUi();
+          saveAndSync();
+        } catch (err) {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    (function init() {
+      const cfg = getCfg();
+      document.getElementById('sbUrl').value = cfg.url;
+      document.getElementById('sbKey').value = cfg.key;
+      document.getElementById('sbRoom').value = cfg.room;
+      updateAuthUi();
+      loadFromSupabase();
+    })();
+  </script>
+</body>
+</html>
